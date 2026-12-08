@@ -69,6 +69,13 @@ button{touch-action:manipulation}
 /* ---------- Fixed galaxy ---------- */
 #galaxy{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;pointer-events:none}
 main,footer{position:relative;z-index:1}
+/* Cursor spotlight: a soft glow that follows the mouse over the galaxy, under the content.
+   Desktop with a fine pointer only; off under reduced motion. Moves with transform only. */
+.spot{position:fixed;left:0;top:0;z-index:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;
+  pointer-events:none;opacity:0;transition:opacity .5s ease;will-change:transform;mix-blend-mode:screen;
+  background:radial-gradient(closest-side, rgba(220,200,255,.34), rgba(155,87,255,.2) 30%, rgba(139,61,255,.07) 60%, rgba(139,61,255,0))}
+.spot.on{opacity:1}
+@media (prefers-contrast: more){ .spot{display:none} }
 .bg-toggle{
   position:fixed;z-index:40;
   left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
@@ -421,6 +428,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 </head>
 <body>
 <canvas id="galaxy" aria-hidden="true"></canvas>
+<div class="spot" id="spot" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mg-logo" viewBox="111.25 341.75 387.00 67.50">
 <defs>
 <g>
@@ -1241,6 +1249,30 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 
   render();
   build(); lw = W; lh = H; kick();
+
+  /* ---------- Cursor spotlight ---------- */
+  {
+    const spot = document.getElementById('spot');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    let tx = 0, ty = 0, sx = 0, sy = 0, sRaf = 0, shown = false;
+    const allowed = () => fine.matches && !reduce.matches;
+    const place = () => { spot.style.transform = `translate3d(${sx}px,${sy}px,0)`; };
+    const step = () => {
+      sx += (tx - sx) * 0.18; sy += (ty - sy) * 0.18;
+      place();
+      sRaf = (Math.abs(tx - sx) > 0.3 || Math.abs(ty - sy) > 0.3) ? requestAnimationFrame(step) : 0;
+    };
+    const hide = () => { shown = false; spot.classList.remove('on'); };
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !allowed()) { if (shown) hide(); return; }
+      tx = e.clientX; ty = e.clientY;
+      if (!shown) { shown = true; sx = tx; sy = ty; place(); spot.classList.add('on'); }
+      if (!sRaf) sRaf = requestAnimationFrame(step);
+    }, {passive:true});
+    document.documentElement.addEventListener('pointerleave', hide);
+    addEventListener('blur', hide);
+    reduce.addEventListener('change', () => { if (reduce.matches) hide(); });
+  }
 })();
 </script>
 </body>
