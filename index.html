@@ -8,6 +8,11 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>/* Scroll reveal flag: hide .reveal until it enters the viewport; undone if the main script never starts */
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window){
+  document.documentElement.classList.add('rv');
+  setTimeout(function(){ if (!window.mgRevealReady) document.documentElement.classList.remove('rv'); }, 3000);
+}</script>
 <meta name="description" content="Customizable templates for Final Cut Pro: titles, transitions, backgrounds and effects. Sold on FxFactory.">
 <style>
 /* Layout: one fixed, animated galaxy canvas behind everything; the page scrolls over it.
@@ -361,7 +366,6 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes lit{from{opacity:.16}to{opacity:1}}
 @keyframes recede{to{opacity:0;transform:scale(.9) translateY(-4vh)}}
-@keyframes rise-in{from{opacity:0;transform:translateY(56px) scale(.97)}}
 @keyframes media-in{from{transform:scale(.86);border-radius:36px}}
 @keyframes slide-dim{entry 0%{opacity:.35;transform:scale(.92)} entry 100%,exit 0%{opacity:1;transform:none} exit 100%{opacity:.35;transform:scale(.92)}}
 @keyframes nav-surface{from{background-color:rgba(9,8,14,0);border-bottom-color:rgba(255,255,255,0)}}
@@ -373,6 +377,11 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   .hero .in:nth-child(3){animation-delay:.14s}
   .hero .in:nth-child(4){animation-delay:.21s}
   .hero .in:nth-child(5){animation-delay:.3s}
+
+  /* Scroll reveal: .reveal blocks rise and fade in once as they enter the viewport, staggered (--d) when
+     several enter together. Uses translate/opacity so it never fights the card tilt (transform). */
+  html.rv .reveal{transition:opacity .9s var(--ease-out) var(--d,0s), translate 1s var(--ease-out) var(--d,0s)}
+  html.rv .reveal:not(.shown){opacity:0;translate:0 48px}
 
   /* Scroll-linked motion, native only (decorative: without support the page is simply static) */
   @supports ((animation-timeline: view()) and (animation-range: entry)){
@@ -386,8 +395,6 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
       animation-range:cover calc(18% + var(--p) * 32%) cover calc(28% + var(--p) * 32%);
     }
 
-    .reveal{animation:rise-in linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
-    .benefit:nth-child(even),.grid .tile:not(.feature):nth-of-type(odd){animation-range:entry 8% cover 28%}
     .tile .media{animation:media-in linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
 
     .hcard{animation:slide-dim linear both;animation-timeline:view(inline)}
@@ -554,7 +561,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
         </div>
       </div>
     </div>
-    <div class="hwrap">
+    <div class="hwrap reveal">
       <button class="hnav prev" id="hprev" type="button" aria-label="Previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="hrail" id="hrail" tabindex="0" aria-label="Videos"></div>
       <button class="hnav next" id="hnext" type="button" aria-label="Next"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -988,6 +995,31 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   new IntersectionObserver(es => { gInView = es[0].isIntersecting; gSync(); }, {threshold:.5}).observe(hrail);
 
   /* ---------- Render (language-dependent content) ---------- */
+  /* ---------- Scroll reveal ---------- */
+  const rvOn = document.documentElement.classList.contains('rv');
+  window.mgRevealReady = true;
+  const rvDone = new Set();
+  const rvKey = el => el.id || el.querySelector('[id]')?.id || '';
+  const rvShow = (el, d) => { el.style.setProperty('--d', d + 's'); el.classList.add('shown'); const k = rvKey(el); if (k) rvDone.add(k); };
+  const rvObs = rvOn ? new IntersectionObserver(es => {
+    const hits = es.filter(e => e.isIntersecting || e.boundingClientRect.bottom < 0)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+    let i = 0;
+    for (const e of hits) {
+      rvObs.unobserve(e.target);
+      /* Blocks already passed (page reloaded mid-scroll) appear at once; the rest cascade 90 ms apart */
+      rvShow(e.target, e.isIntersecting ? Math.min(i++, 4) * 0.09 : 0);
+    }
+  }, {rootMargin:'0px 0px -8% 0px'}) : null;
+  function revealScan(){
+    if (!rvOn) return;
+    document.querySelectorAll('.reveal:not(.shown)').forEach(el => {
+      const k = rvKey(el);
+      if (k && rvDone.has(k)) { el.style.transition = 'none'; el.classList.add('shown'); requestAnimationFrame(() => el.style.transition = ''); }
+      else rvObs.observe(el);
+    });
+  }
+
   function render(){
     const t = T[lang];
     const L = LANGS.find(l => l.code === lang);
@@ -1041,6 +1073,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     gKey = '';
     gSync();
     bgSync();
+    revealScan();
   }
 
   /* ---------- Language menu ---------- */
@@ -1276,8 +1309,8 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
       }
     };
     /* Tilt: the card under the cursor leans toward it (a few degrees, eased), and settles back on leave.
-       Tiles and benefit cards use transform (their scroll reveal only sets a "from" keyframe, so it ends on
-       this value); gallery cards use the separate rotate property because their slide effect owns transform. */
+       Tiles and benefit cards use transform (the scroll reveal moves them with translate, so they don't clash);
+       gallery cards use the separate rotate property because their slide effect owns transform. */
     const TILT = '.tile,.benefit,.hcard';
     const tilts = new Map();
     let hov = null;
