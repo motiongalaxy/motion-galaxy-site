@@ -73,9 +73,17 @@ main,footer{position:relative;z-index:1}
    Desktop with a fine pointer only; off under reduced motion. Moves with transform only. */
 .spot{position:fixed;left:0;top:0;z-index:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;
   pointer-events:none;opacity:0;transition:opacity .5s ease;will-change:transform;mix-blend-mode:screen;
-  background:radial-gradient(closest-side, rgba(220,200,255,.34), rgba(155,87,255,.2) 30%, rgba(139,61,255,.07) 60%, rgba(139,61,255,0))}
+  background:radial-gradient(closest-side, rgba(220,200,255,.22), rgba(155,87,255,.12) 30%, rgba(139,61,255,.04) 60%, rgba(139,61,255,0))}
 .spot.on{opacity:1}
-@media (prefers-contrast: more){ .spot{display:none} }
+/* Card edges catch the spotlight: a 1px ring lit around the cursor (--mx/--my set per card by the script) */
+.tile,.benefit{position:relative}
+.tile::before,.benefit::before,.hcard::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1px;pointer-events:none;
+  background:radial-gradient(340px circle at var(--mx,-999px) var(--my,-999px), rgba(236,224,255,1), rgba(165,105,255,.7) 35%, rgba(139,61,255,0) 75%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity:0;transition:opacity .5s ease}
+body.spot-on .tile::before,body.spot-on .benefit::before,body.spot-on .hcard::before{opacity:1}
+@media (prefers-contrast: more){ .spot,.tile::before,.benefit::before,.hcard::before{display:none} }
 .bg-toggle{
   position:fixed;z-index:40;
   left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
@@ -1256,21 +1264,32 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     let tx = 0, ty = 0, sx = 0, sy = 0, sRaf = 0, shown = false;
     const allowed = () => fine.matches && !reduce.matches;
-    const place = () => { spot.style.transform = `translate3d(${sx}px,${sy}px,0)`; };
+    const R = 320;
+    const place = () => {
+      spot.style.transform = `translate3d(${sx}px,${sy}px,0)`;
+      /* Light the edges of cards near the cursor; cards further away keep their last (unlit) position */
+      for (const c of document.querySelectorAll('.tile,.benefit,.hcard')) {
+        const r = c.getBoundingClientRect();
+        if (sx < r.left - R || sx > r.right + R || sy < r.top - R || sy > r.bottom + R) { if (c.style.getPropertyValue('--mx')) { c.style.removeProperty('--mx'); c.style.removeProperty('--my'); } continue; }
+        c.style.setProperty('--mx', (sx - r.left) + 'px'); c.style.setProperty('--my', (sy - r.top) + 'px');
+      }
+    };
     const step = () => {
       sx += (tx - sx) * 0.18; sy += (ty - sy) * 0.18;
       place();
       sRaf = (Math.abs(tx - sx) > 0.3 || Math.abs(ty - sy) > 0.3) ? requestAnimationFrame(step) : 0;
     };
-    const hide = () => { shown = false; spot.classList.remove('on'); };
+    const hide = () => { shown = false; spot.classList.remove('on'); document.body.classList.remove('spot-on'); };
     document.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || !allowed()) { if (shown) hide(); return; }
       tx = e.clientX; ty = e.clientY;
-      if (!shown) { shown = true; sx = tx; sy = ty; place(); spot.classList.add('on'); }
+      if (!shown) { shown = true; sx = tx; sy = ty; place(); spot.classList.add('on'); document.body.classList.add('spot-on'); }
       if (!sRaf) sRaf = requestAnimationFrame(step);
     }, {passive:true});
     document.documentElement.addEventListener('pointerleave', hide);
     addEventListener('blur', hide);
+    /* Cards move under a still cursor while scrolling (page or gallery rail) */
+    addEventListener('scroll', () => { if (shown && !sRaf) sRaf = requestAnimationFrame(() => { sRaf = 0; place(); }); }, {passive:true, capture:true});
     reduce.addEventListener('change', () => { if (reduce.matches) hide(); });
   }
 })();
