@@ -1341,10 +1341,32 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
       }
       return busy;
     };
+    /* Magnetic buttons: a .btn within ~36px of the cursor drifts toward it (30% of the offset, at most 10px × 7px, eased) and
+       springs back when the cursor leaves. Uses the translate property: transform stays free for :active. */
+    const mags = new Map();
+    const magStep = () => {
+      let busy = false;
+      for (const b of document.querySelectorAll('.btn')) {
+        const m = mags.get(b) || {x:0, y:0};
+        const r = b.getBoundingClientRect();
+        const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
+        const dx = tx - cx, dy = ty - cy;
+        const near = shown && Math.abs(dx) < r.width / 2 + 36 && Math.abs(dy) < r.height / 2 + 36;
+        const clamp = (v, k) => Math.max(-k, Math.min(k, v));
+        const gx = near ? clamp(dx * 0.3, 10) : 0, gy = near ? clamp(dy * 0.3, 7) : 0;
+        if (!near && !mags.has(b)) continue;
+        m.x += (gx - m.x) * 0.2; m.y += (gy - m.y) * 0.2;
+        if (!near && Math.abs(m.x) < 0.05 && Math.abs(m.y) < 0.05) { b.style.translate = ''; mags.delete(b); continue; }
+        mags.set(b, m);
+        b.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
+        if (Math.abs(gx - m.x) > 0.05 || Math.abs(gy - m.y) > 0.05) busy = true;
+      }
+      return busy;
+    };
     const step = () => {
       sx += (tx - sx) * 0.18; sy += (ty - sy) * 0.18;
       place();
-      const busy = tiltStep();
+      const busy = tiltStep() | magStep();
       sRaf = (busy || Math.abs(tx - sx) > 0.3 || Math.abs(ty - sy) > 0.3) ? requestAnimationFrame(step) : 0;
     };
     const kickSpot = () => { if (!sRaf) sRaf = requestAnimationFrame(step); };
