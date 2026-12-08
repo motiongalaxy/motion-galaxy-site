@@ -100,6 +100,12 @@ body.spot-on .tile::before,body.spot-on .benefit::before,body.spot-on .hcard::be
 .bg-toggle:hover{border-color:var(--muted)}
 .bg-toggle:active{transform:scale(.94)}
 .bg-toggle svg{width:16px;height:16px}
+/* Back to top: same material as the pause button, mirrored to the right; shows after the first screen */
+.to-top{left:auto;right:calc(14px + env(safe-area-inset-right,0px));
+  opacity:0;visibility:hidden;translate:0 12px;
+  transition:opacity .3s ease, translate .4s var(--ease-out), visibility 0s linear .4s, transform .12s var(--ease-out), border-color .2s ease}
+.to-top.show{opacity:1;visibility:visible;translate:none;transition:opacity .3s ease, translate .4s var(--ease-out), visibility 0s, transform .12s var(--ease-out), border-color .2s ease}
+@media (prefers-reduced-motion: reduce){ .to-top{translate:none} }
 
 /* ---------- Nav (translucent material, gains its surface as the page scrolls) ---------- */
 .nav{
@@ -654,6 +660,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 </footer>
 
 <button class="bg-toggle" id="bg-toggle" type="button" aria-label="Pause animations"></button>
+<button class="bg-toggle to-top" id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 13V3.5M3.5 7.5 8 3l4.5 4.5"/></svg></button>
 
 <dialog id="player" closedby="any" aria-labelledby="player-title">
   <div class="player-head">
@@ -696,7 +703,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   const T = {
     pt:{
       'close':'Fechar','ytOpen':'Abrir no YouTube',
-      'stmt':'Oito pacotes de templates para o Final Cut Pro. Títulos, transições, fundos e efeitos que você arrasta para a timeline, personaliza em minutos e entrega com cara de estúdio.','hl.pause':'Pausar','hl.play':'Reproduzir','bg.pause':'Pausar animações','bg.play':'Reproduzir animações',
+      'stmt':'Oito pacotes de templates para o Final Cut Pro. Títulos, transições, fundos e efeitos que você arrasta para a timeline, personaliza em minutos e entrega com cara de estúdio.','hl.pause':'Pausar','hl.play':'Reproduzir','top':'Voltar ao topo','bg.pause':'Pausar animações','bg.play':'Reproduzir animações',
       'nav.products':'Produtos','nav.videos':'Vídeos','nav.why':'Vantagens','nav.buy':'Comprar',
       'hero.eyebrow':'Templates para Final Cut Pro','hero.title':'Seus vídeos em outra órbita.',
       'hero.lead':'Títulos, transições, fundos e efeitos personalizáveis. Arraste para a timeline, ajuste cores e fontes, e entregue em minutos.',
@@ -717,7 +724,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     en:{
       'close':'Close','ytOpen':'Open on YouTube',
-      'stmt':'Eight packs of templates for Final Cut Pro. Titles, transitions, backgrounds and effects that you drop on the timeline, customize in minutes and deliver looking like a studio made them.','hl.pause':'Pause','hl.play':'Play','bg.pause':'Pause animations','bg.play':'Play animations',
+      'stmt':'Eight packs of templates for Final Cut Pro. Titles, transitions, backgrounds and effects that you drop on the timeline, customize in minutes and deliver looking like a studio made them.','hl.pause':'Pause','hl.play':'Play','top':'Back to top','bg.pause':'Pause animations','bg.play':'Play animations',
       'nav.products':'Products','nav.videos':'Videos','nav.why':'Why us','nav.buy':'Buy',
       'hero.eyebrow':'Templates for Final Cut Pro','hero.title':'Your videos, in another orbit.',
       'hero.lead':'Customizable titles, transitions, backgrounds and effects. Drop them on the timeline, adjust colors and fonts, and deliver in minutes.',
@@ -738,7 +745,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     es:{
       'close':'Cerrar','ytOpen':'Abrir en YouTube',
-      'stmt':'Ocho paquetes de plantillas para Final Cut Pro. Títulos, transiciones, fondos y efectos que arrastras a la línea de tiempo, personalizas en minutos y entregas con acabado de estudio.','hl.pause':'Pausar','hl.play':'Reproducir','bg.pause':'Pausar animaciones','bg.play':'Reproducir animaciones',
+      'stmt':'Ocho paquetes de plantillas para Final Cut Pro. Títulos, transiciones, fondos y efectos que arrastras a la línea de tiempo, personalizas en minutos y entregas con acabado de estudio.','hl.pause':'Pausar','hl.play':'Reproducir','top':'Volver arriba','bg.pause':'Pausar animaciones','bg.play':'Reproducir animaciones',
       'nav.products':'Productos','nav.videos':'Vídeos','nav.why':'Ventajas','nav.buy':'Comprar','nav.contact':'Contacto',
       'hero.eyebrow':'Plantillas para Final Cut Pro','hero.title':'Tus vídeos, en otra órbita.',
       'hero.lead':'Títulos, transiciones, fondos y efectos personalizables. Arrástralos a la línea de tiempo, ajusta colores y fuentes, y entrega en minutos.',
@@ -760,7 +767,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     fr:{
       'close':'Fermer','ytOpen':'Ouvrir sur YouTube',
-      'stmt':'Huit packs de modèles pour Final Cut Pro. Des titres, transitions, arrière-plans et effets à glisser dans la timeline, à personnaliser en quelques minutes et à livrer avec une finition de studio.','hl.pause':'Pause','hl.play':'Lecture','bg.pause':'Mettre en pause les animations','bg.play':'Lancer les animations',
+      'stmt':'Huit packs de modèles pour Final Cut Pro. Des titres, transitions, arrière-plans et effets à glisser dans la timeline, à personnaliser en quelques minutes et à livrer avec une finition de studio.','hl.pause':'Pause','hl.play':'Lecture','top':'Retour en haut','bg.pause':'Mettre en pause les animations','bg.play':'Lancer les animations',
       'nav.products':'Produits','nav.videos':'Vidéos','nav.why':'Avantages','nav.buy':'Acheter','nav.contact':'Contact',
       'hero.eyebrow':'Modèles pour Final Cut Pro','hero.title':'Vos vidéos, sur une autre orbite.',
       'hero.lead':'Titres, transitions, arrière-plans et effets personnalisables. Glissez-les dans la timeline, ajustez couleurs et polices, et livrez en quelques minutes.',
@@ -782,7 +789,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     de:{
       'close':'Schließen','ytOpen':'Auf YouTube öffnen',
-      'stmt':'Acht Vorlagenpakete für Final Cut Pro. Titel, Übergänge, Hintergründe und Effekte, die du in die Timeline ziehst, in Minuten anpasst und in Studioqualität ablieferst.','hl.pause':'Pause','hl.play':'Wiedergabe','bg.pause':'Animationen pausieren','bg.play':'Animationen abspielen',
+      'stmt':'Acht Vorlagenpakete für Final Cut Pro. Titel, Übergänge, Hintergründe und Effekte, die du in die Timeline ziehst, in Minuten anpasst und in Studioqualität ablieferst.','hl.pause':'Pause','hl.play':'Wiedergabe','top':'Nach oben','bg.pause':'Animationen pausieren','bg.play':'Animationen abspielen',
       'nav.products':'Produkte','nav.videos':'Videos','nav.why':'Vorteile','nav.buy':'Kaufen','nav.contact':'Kontakt',
       'hero.eyebrow':'Vorlagen für Final Cut Pro','hero.title':'Deine Videos in einer neuen Umlaufbahn.',
       'hero.lead':'Anpassbare Titel, Übergänge, Hintergründe und Effekte. In die Timeline ziehen, Farben und Schriften anpassen und in Minuten fertig sein.',
@@ -804,7 +811,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     it:{
       'close':'Chiudi','ytOpen':'Apri su YouTube',
-      'stmt':'Otto pacchetti di template per Final Cut Pro. Titoli, transizioni, sfondi ed effetti da trascinare nella timeline, personalizzare in pochi minuti e consegnare con una finitura da studio.','hl.pause':'Pausa','hl.play':'Riproduci','bg.pause':'Metti in pausa le animazioni','bg.play':'Avvia le animazioni',
+      'stmt':'Otto pacchetti di template per Final Cut Pro. Titoli, transizioni, sfondi ed effetti da trascinare nella timeline, personalizzare in pochi minuti e consegnare con una finitura da studio.','hl.pause':'Pausa','hl.play':'Riproduci','top':'Torna su','bg.pause':'Metti in pausa le animazioni','bg.play':'Avvia le animazioni',
       'nav.products':'Prodotti','nav.videos':'Video','nav.why':'Vantaggi','nav.buy':'Acquista','nav.contact':'Contatti',
       'hero.eyebrow':'Template per Final Cut Pro','hero.title':'I tuoi video, in un’altra orbita.',
       'hero.lead':'Titoli, transizioni, sfondi ed effetti personalizzabili. Trascinali nella timeline, regola colori e font e consegna in pochi minuti.',
@@ -826,7 +833,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     ja:{
       'close':'閉じる','ytOpen':'YouTubeで開く',
-      'stmt':'Final Cut Pro用の8つのテンプレートパック。タイトル、トランジション、背景、エフェクトをタイムラインにドラッグして数分でカスタマイズ。スタジオ品質の仕上がりで届けられます。','hl.pause':'一時停止','hl.play':'再生','bg.pause':'アニメーションを一時停止','bg.play':'アニメーションを再生',
+      'stmt':'Final Cut Pro用の8つのテンプレートパック。タイトル、トランジション、背景、エフェクトをタイムラインにドラッグして数分でカスタマイズ。スタジオ品質の仕上がりで届けられます。','hl.pause':'一時停止','hl.play':'再生','top':'トップへ戻る','bg.pause':'アニメーションを一時停止','bg.play':'アニメーションを再生',
       'nav.products':'製品','nav.videos':'ビデオ','nav.why':'特長','nav.buy':'購入','nav.contact':'お問い合わせ',
       'hero.eyebrow':'Final Cut Pro用テンプレート','hero.title':'あなたの映像を、新しい軌道へ。',
       'hero.lead':'カスタマイズできるタイトル、トランジション、背景、エフェクト。タイムラインにドラッグして、色やフォントを調整すれば、数分で仕上がります。',
@@ -916,6 +923,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   const dotsEl = document.getElementById('dots');
   const gplay = document.getElementById('gplay');
   const bgBtn = document.getElementById('bg-toggle');
+  const toTop = document.getElementById('to-top');
   let lang = 'en';
   { const s = store.get('mg-lang'); if (s && T[s]) lang = s; }
   const copyOf = p => p[lang] || {h: PX[lang][p.id][0], d: PX[lang][p.id][1]};
@@ -1275,7 +1283,17 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   function bgSync(){
     bgBtn.innerHTML = bgOn ? ICON_PAUSE_SM : ICON_PLAY_SM;
     bgBtn.setAttribute('aria-label', bgOn ? T[lang]['bg.pause'] : T[lang]['bg.play']);
+    toTop.setAttribute('aria-label', T[lang].top); toTop.title = T[lang].top;
   }
+  /* ---------- Back to top ---------- */
+  const toTopSync = () => toTop.classList.toggle('show', scrollY > innerHeight * 1.2);
+  addEventListener('scroll', toTopSync, {passive:true});
+  toTop.addEventListener('click', () => {
+    scrollTo({top:0, behavior: reduce.matches ? 'auto' : 'smooth'});
+    /* Keep keyboard users at the top too: focus the first link of the nav without jumping */
+    document.querySelector('.nav a')?.focus({preventScroll:true});
+  });
+  toTopSync();
   bgBtn.addEventListener('click', () => { bgOn = !bgOn; store.set('mg-bg', bgOn ? 'on' : 'off'); bgSync(); gSync(); updateTiles(); kick(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); gSync(); updateTiles(); });
   /* While paused the sky stays still but keeps following the scroll position */
