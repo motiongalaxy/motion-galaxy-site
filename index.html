@@ -222,6 +222,7 @@ section{scroll-margin-top:64px}
   overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
   padding-block:6px;
   scrollbar-width:none;
+  perspective:1800px;
 }
 .hrail::-webkit-scrollbar{display:none}
 .hspacer{display:block;width:max(0px, calc((100cqw - var(--card)) / 2 - var(--hgap)))}
@@ -1274,22 +1275,58 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
         c.style.setProperty('--mx', (sx - r.left) + 'px'); c.style.setProperty('--my', (sy - r.top) + 'px');
       }
     };
+    /* Tilt: the card under the cursor leans toward it (a few degrees, eased), and settles back on leave.
+       Tiles and benefit cards use transform (their scroll reveal only sets a "from" keyframe, so it ends on
+       this value); gallery cards use the separate rotate property because their slide effect owns transform. */
+    const TILT = '.tile,.benefit,.hcard';
+    const tilts = new Map();
+    let hov = null;
+    const applyTilt = (c, x, y) => {
+      if (c.classList.contains('hcard')) {
+        const a = Math.hypot(x, y);
+        c.style.rotate = a < 0.01 ? '' : `${x / a} ${y / a} 0 ${a}deg`;
+      } else {
+        c.style.transform = (x || y) ? `perspective(1100px) rotateX(${x}deg) rotateY(${y}deg)` : '';
+      }
+    };
+    const tiltStep = () => {
+      let busy = false;
+      if (hov && !tilts.has(hov)) tilts.set(hov, {x:0, y:0});
+      for (const [c, t] of tilts) {
+        let gx = 0, gy = 0;
+        if (c === hov) {
+          const r = c.getBoundingClientRect();
+          const max = Math.min(5, 2200 / r.width);
+          const nx = Math.max(-1, Math.min(1, (sx - r.left) / r.width * 2 - 1));
+          const ny = Math.max(-1, Math.min(1, (sy - r.top) / r.height * 2 - 1));
+          gx = -ny * max; gy = nx * max;
+        }
+        t.x += (gx - t.x) * 0.14; t.y += (gy - t.y) * 0.14;
+        if (c !== hov && Math.abs(t.x) < 0.02 && Math.abs(t.y) < 0.02) { applyTilt(c, 0, 0); tilts.delete(c); continue; }
+        applyTilt(c, +t.x.toFixed(3), +t.y.toFixed(3));
+        if (Math.abs(gx - t.x) > 0.02 || Math.abs(gy - t.y) > 0.02) busy = true;
+      }
+      return busy;
+    };
     const step = () => {
       sx += (tx - sx) * 0.18; sy += (ty - sy) * 0.18;
       place();
-      sRaf = (Math.abs(tx - sx) > 0.3 || Math.abs(ty - sy) > 0.3) ? requestAnimationFrame(step) : 0;
+      const busy = tiltStep();
+      sRaf = (busy || Math.abs(tx - sx) > 0.3 || Math.abs(ty - sy) > 0.3) ? requestAnimationFrame(step) : 0;
     };
-    const hide = () => { shown = false; spot.classList.remove('on'); document.body.classList.remove('spot-on'); };
+    const kickSpot = () => { if (!sRaf) sRaf = requestAnimationFrame(step); };
+    const hide = () => { shown = false; hov = null; kickSpot(); spot.classList.remove('on'); document.body.classList.remove('spot-on'); };
     document.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || !allowed()) { if (shown) hide(); return; }
       tx = e.clientX; ty = e.clientY;
+      hov = e.target.closest ? e.target.closest(TILT) : null;
       if (!shown) { shown = true; sx = tx; sy = ty; place(); spot.classList.add('on'); document.body.classList.add('spot-on'); }
-      if (!sRaf) sRaf = requestAnimationFrame(step);
+      kickSpot();
     }, {passive:true});
     document.documentElement.addEventListener('pointerleave', hide);
     addEventListener('blur', hide);
     /* Cards move under a still cursor while scrolling (page or gallery rail) */
-    addEventListener('scroll', () => { if (shown && !sRaf) sRaf = requestAnimationFrame(() => { sRaf = 0; place(); }); }, {passive:true, capture:true});
+    addEventListener('scroll', () => { if (shown) kickSpot(); }, {passive:true, capture:true});
     reduce.addEventListener('change', () => { if (reduce.matches) hide(); });
   }
 })();
