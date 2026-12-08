@@ -8,6 +8,11 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>/* Scroll reveal flag: hide .reveal until it enters the viewport; undone if the main script never starts */
+if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window){
+  document.documentElement.classList.add('rv');
+  setTimeout(function(){ if (!window.mgRevealReady) document.documentElement.classList.remove('rv'); }, 3000);
+}</script>
 <meta name="description" content="Customizable templates for Final Cut Pro: titles, transitions, backgrounds and effects. Sold on FxFactory.">
 <style>
 /* Layout: one fixed, animated galaxy canvas behind everything; the page scrolls over it.
@@ -69,6 +74,21 @@ button{touch-action:manipulation}
 /* ---------- Fixed galaxy ---------- */
 #galaxy{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;pointer-events:none}
 main,footer{position:relative;z-index:1}
+/* Cursor spotlight: a soft glow that follows the mouse over the galaxy, under the content.
+   Desktop with a fine pointer only; off under reduced motion. Moves with transform only. */
+.spot{position:fixed;left:0;top:0;z-index:0;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;
+  pointer-events:none;opacity:0;transition:opacity .5s ease;will-change:transform;mix-blend-mode:screen;
+  background:radial-gradient(closest-side, rgba(220,200,255,.22), rgba(155,87,255,.12) 30%, rgba(139,61,255,.04) 60%, rgba(139,61,255,0))}
+.spot.on{opacity:1}
+/* Card edges catch the spotlight: a 1px ring lit around the cursor (--mx/--my set per card by the script) */
+.tile,.benefit{position:relative}
+.tile::before,.benefit::before,.hcard::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1px;pointer-events:none;
+  background:radial-gradient(340px circle at var(--mx,-999px) var(--my,-999px), rgba(236,224,255,1), rgba(165,105,255,.7) 35%, rgba(139,61,255,0) 75%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity:0;transition:opacity .5s ease}
+body.spot-on .tile::before,body.spot-on .benefit::before,body.spot-on .hcard::before{opacity:1}
+@media (prefers-contrast: more){ .spot,.tile::before,.benefit::before,.hcard::before{display:none} }
 .bg-toggle{
   position:fixed;z-index:40;
   left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
@@ -80,6 +100,12 @@ main,footer{position:relative;z-index:1}
 .bg-toggle:hover{border-color:var(--muted)}
 .bg-toggle:active{transform:scale(.94)}
 .bg-toggle svg{width:16px;height:16px}
+/* Back to top: same material as the pause button, mirrored to the right; shows after the first screen */
+.to-top{left:auto;right:calc(14px + env(safe-area-inset-right,0px));
+  opacity:0;visibility:hidden;translate:0 12px;
+  transition:opacity .3s ease, translate .4s var(--ease-out), visibility 0s linear .4s, transform .12s var(--ease-out), border-color .2s ease}
+.to-top.show{opacity:1;visibility:visible;translate:none;transition:opacity .3s ease, translate .4s var(--ease-out), visibility 0s, transform .12s var(--ease-out), border-color .2s ease}
+@media (prefers-reduced-motion: reduce){ .to-top{translate:none} }
 
 /* ---------- Nav (translucent material, gains its surface as the page scrolls) ---------- */
 .nav{
@@ -207,6 +233,7 @@ section{scroll-margin-top:64px}
   overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
   padding-block:6px;
   scrollbar-width:none;
+  perspective:1800px;
 }
 .hrail::-webkit-scrollbar{display:none}
 .hspacer{display:block;width:max(0px, calc((100cqw - var(--card)) / 2 - var(--hgap)))}
@@ -345,7 +372,6 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes lit{from{opacity:.16}to{opacity:1}}
 @keyframes recede{to{opacity:0;transform:scale(.9) translateY(-4vh)}}
-@keyframes rise-in{from{opacity:0;transform:translateY(56px) scale(.97)}}
 @keyframes media-in{from{transform:scale(.86);border-radius:36px}}
 @keyframes slide-dim{entry 0%{opacity:.35;transform:scale(.92)} entry 100%,exit 0%{opacity:1;transform:none} exit 100%{opacity:.35;transform:scale(.92)}}
 @keyframes nav-surface{from{background-color:rgba(9,8,14,0);border-bottom-color:rgba(255,255,255,0)}}
@@ -357,6 +383,11 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   .hero .in:nth-child(3){animation-delay:.14s}
   .hero .in:nth-child(4){animation-delay:.21s}
   .hero .in:nth-child(5){animation-delay:.3s}
+
+  /* Scroll reveal: .reveal blocks rise and fade in once as they enter the viewport, staggered (--d) when
+     several enter together. Uses translate/opacity so it never fights the card tilt (transform). */
+  html.rv .reveal{transition:opacity .9s var(--ease-out) var(--d,0s), translate 1s var(--ease-out) var(--d,0s)}
+  html.rv .reveal:not(.shown){opacity:0;translate:0 48px}
 
   /* Scroll-linked motion, native only (decorative: without support the page is simply static) */
   @supports ((animation-timeline: view()) and (animation-range: entry)){
@@ -370,8 +401,6 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
       animation-range:cover calc(18% + var(--p) * 32%) cover calc(28% + var(--p) * 32%);
     }
 
-    .reveal{animation:rise-in linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
-    .benefit:nth-child(even),.grid .tile:not(.feature):nth-of-type(odd){animation-range:entry 8% cover 28%}
     .tile .media{animation:media-in linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
 
     .hcard{animation:slide-dim linear both;animation-timeline:view(inline)}
@@ -421,6 +450,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 </head>
 <body>
 <canvas id="galaxy" aria-hidden="true"></canvas>
+<div class="spot" id="spot" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mg-logo" viewBox="111.25 341.75 387.00 67.50">
 <defs>
 <g>
@@ -537,7 +567,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
         </div>
       </div>
     </div>
-    <div class="hwrap">
+    <div class="hwrap reveal">
       <button class="hnav prev" id="hprev" type="button" aria-label="Previous"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="hrail" id="hrail" tabindex="0" aria-label="Videos"></div>
       <button class="hnav next" id="hnext" type="button" aria-label="Next"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -630,6 +660,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 </footer>
 
 <button class="bg-toggle" id="bg-toggle" type="button" aria-label="Pause animations"></button>
+<button class="bg-toggle to-top" id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 13V3.5M3.5 7.5 8 3l4.5 4.5"/></svg></button>
 
 <dialog id="player" closedby="any" aria-labelledby="player-title">
   <div class="player-head">
@@ -672,7 +703,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   const T = {
     pt:{
       'close':'Fechar','ytOpen':'Abrir no YouTube',
-      'stmt':'Oito pacotes de templates para o Final Cut Pro. Títulos, transições, fundos e efeitos que você arrasta para a timeline, personaliza em minutos e entrega com cara de estúdio.','hl.pause':'Pausar','hl.play':'Reproduzir','bg.pause':'Pausar animações','bg.play':'Reproduzir animações',
+      'stmt':'Oito pacotes de templates para o Final Cut Pro. Títulos, transições, fundos e efeitos que você arrasta para a timeline, personaliza em minutos e entrega com cara de estúdio.','hl.pause':'Pausar','hl.play':'Reproduzir','top':'Voltar ao topo','bg.pause':'Pausar animações','bg.play':'Reproduzir animações',
       'nav.products':'Produtos','nav.videos':'Vídeos','nav.why':'Vantagens','nav.buy':'Comprar',
       'hero.eyebrow':'Templates para Final Cut Pro','hero.title':'Seus vídeos em outra órbita.',
       'hero.lead':'Títulos, transições, fundos e efeitos personalizáveis. Arraste para a timeline, ajuste cores e fontes, e entregue em minutos.',
@@ -693,7 +724,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     en:{
       'close':'Close','ytOpen':'Open on YouTube',
-      'stmt':'Eight packs of templates for Final Cut Pro. Titles, transitions, backgrounds and effects that you drop on the timeline, customize in minutes and deliver looking like a studio made them.','hl.pause':'Pause','hl.play':'Play','bg.pause':'Pause animations','bg.play':'Play animations',
+      'stmt':'Eight packs of templates for Final Cut Pro. Titles, transitions, backgrounds and effects that you drop on the timeline, customize in minutes and deliver looking like a studio made them.','hl.pause':'Pause','hl.play':'Play','top':'Back to top','bg.pause':'Pause animations','bg.play':'Play animations',
       'nav.products':'Products','nav.videos':'Videos','nav.why':'Why us','nav.buy':'Buy',
       'hero.eyebrow':'Templates for Final Cut Pro','hero.title':'Your videos, in another orbit.',
       'hero.lead':'Customizable titles, transitions, backgrounds and effects. Drop them on the timeline, adjust colors and fonts, and deliver in minutes.',
@@ -714,7 +745,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     es:{
       'close':'Cerrar','ytOpen':'Abrir en YouTube',
-      'stmt':'Ocho paquetes de plantillas para Final Cut Pro. Títulos, transiciones, fondos y efectos que arrastras a la línea de tiempo, personalizas en minutos y entregas con acabado de estudio.','hl.pause':'Pausar','hl.play':'Reproducir','bg.pause':'Pausar animaciones','bg.play':'Reproducir animaciones',
+      'stmt':'Ocho paquetes de plantillas para Final Cut Pro. Títulos, transiciones, fondos y efectos que arrastras a la línea de tiempo, personalizas en minutos y entregas con acabado de estudio.','hl.pause':'Pausar','hl.play':'Reproducir','top':'Volver arriba','bg.pause':'Pausar animaciones','bg.play':'Reproducir animaciones',
       'nav.products':'Productos','nav.videos':'Vídeos','nav.why':'Ventajas','nav.buy':'Comprar','nav.contact':'Contacto',
       'hero.eyebrow':'Plantillas para Final Cut Pro','hero.title':'Tus vídeos, en otra órbita.',
       'hero.lead':'Títulos, transiciones, fondos y efectos personalizables. Arrástralos a la línea de tiempo, ajusta colores y fuentes, y entrega en minutos.',
@@ -736,7 +767,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     fr:{
       'close':'Fermer','ytOpen':'Ouvrir sur YouTube',
-      'stmt':'Huit packs de modèles pour Final Cut Pro. Des titres, transitions, arrière-plans et effets à glisser dans la timeline, à personnaliser en quelques minutes et à livrer avec une finition de studio.','hl.pause':'Pause','hl.play':'Lecture','bg.pause':'Mettre en pause les animations','bg.play':'Lancer les animations',
+      'stmt':'Huit packs de modèles pour Final Cut Pro. Des titres, transitions, arrière-plans et effets à glisser dans la timeline, à personnaliser en quelques minutes et à livrer avec une finition de studio.','hl.pause':'Pause','hl.play':'Lecture','top':'Retour en haut','bg.pause':'Mettre en pause les animations','bg.play':'Lancer les animations',
       'nav.products':'Produits','nav.videos':'Vidéos','nav.why':'Avantages','nav.buy':'Acheter','nav.contact':'Contact',
       'hero.eyebrow':'Modèles pour Final Cut Pro','hero.title':'Vos vidéos, sur une autre orbite.',
       'hero.lead':'Titres, transitions, arrière-plans et effets personnalisables. Glissez-les dans la timeline, ajustez couleurs et polices, et livrez en quelques minutes.',
@@ -758,7 +789,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     de:{
       'close':'Schließen','ytOpen':'Auf YouTube öffnen',
-      'stmt':'Acht Vorlagenpakete für Final Cut Pro. Titel, Übergänge, Hintergründe und Effekte, die du in die Timeline ziehst, in Minuten anpasst und in Studioqualität ablieferst.','hl.pause':'Pause','hl.play':'Wiedergabe','bg.pause':'Animationen pausieren','bg.play':'Animationen abspielen',
+      'stmt':'Acht Vorlagenpakete für Final Cut Pro. Titel, Übergänge, Hintergründe und Effekte, die du in die Timeline ziehst, in Minuten anpasst und in Studioqualität ablieferst.','hl.pause':'Pause','hl.play':'Wiedergabe','top':'Nach oben','bg.pause':'Animationen pausieren','bg.play':'Animationen abspielen',
       'nav.products':'Produkte','nav.videos':'Videos','nav.why':'Vorteile','nav.buy':'Kaufen','nav.contact':'Kontakt',
       'hero.eyebrow':'Vorlagen für Final Cut Pro','hero.title':'Deine Videos in einer neuen Umlaufbahn.',
       'hero.lead':'Anpassbare Titel, Übergänge, Hintergründe und Effekte. In die Timeline ziehen, Farben und Schriften anpassen und in Minuten fertig sein.',
@@ -780,7 +811,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     it:{
       'close':'Chiudi','ytOpen':'Apri su YouTube',
-      'stmt':'Otto pacchetti di template per Final Cut Pro. Titoli, transizioni, sfondi ed effetti da trascinare nella timeline, personalizzare in pochi minuti e consegnare con una finitura da studio.','hl.pause':'Pausa','hl.play':'Riproduci','bg.pause':'Metti in pausa le animazioni','bg.play':'Avvia le animazioni',
+      'stmt':'Otto pacchetti di template per Final Cut Pro. Titoli, transizioni, sfondi ed effetti da trascinare nella timeline, personalizzare in pochi minuti e consegnare con una finitura da studio.','hl.pause':'Pausa','hl.play':'Riproduci','top':'Torna su','bg.pause':'Metti in pausa le animazioni','bg.play':'Avvia le animazioni',
       'nav.products':'Prodotti','nav.videos':'Video','nav.why':'Vantaggi','nav.buy':'Acquista','nav.contact':'Contatti',
       'hero.eyebrow':'Template per Final Cut Pro','hero.title':'I tuoi video, in un’altra orbita.',
       'hero.lead':'Titoli, transizioni, sfondi ed effetti personalizzabili. Trascinali nella timeline, regola colori e font e consegna in pochi minuti.',
@@ -802,7 +833,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     },
     ja:{
       'close':'閉じる','ytOpen':'YouTubeで開く',
-      'stmt':'Final Cut Pro用の8つのテンプレートパック。タイトル、トランジション、背景、エフェクトをタイムラインにドラッグして数分でカスタマイズ。スタジオ品質の仕上がりで届けられます。','hl.pause':'一時停止','hl.play':'再生','bg.pause':'アニメーションを一時停止','bg.play':'アニメーションを再生',
+      'stmt':'Final Cut Pro用の8つのテンプレートパック。タイトル、トランジション、背景、エフェクトをタイムラインにドラッグして数分でカスタマイズ。スタジオ品質の仕上がりで届けられます。','hl.pause':'一時停止','hl.play':'再生','top':'トップへ戻る','bg.pause':'アニメーションを一時停止','bg.play':'アニメーションを再生',
       'nav.products':'製品','nav.videos':'ビデオ','nav.why':'特長','nav.buy':'購入','nav.contact':'お問い合わせ',
       'hero.eyebrow':'Final Cut Pro用テンプレート','hero.title':'あなたの映像を、新しい軌道へ。',
       'hero.lead':'カスタマイズできるタイトル、トランジション、背景、エフェクト。タイムラインにドラッグして、色やフォントを調整すれば、数分で仕上がります。',
@@ -892,6 +923,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   const dotsEl = document.getElementById('dots');
   const gplay = document.getElementById('gplay');
   const bgBtn = document.getElementById('bg-toggle');
+  const toTop = document.getElementById('to-top');
   let lang = 'en';
   { const s = store.get('mg-lang'); if (s && T[s]) lang = s; }
   const copyOf = p => p[lang] || {h: PX[lang][p.id][0], d: PX[lang][p.id][1]};
@@ -971,6 +1003,31 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   new IntersectionObserver(es => { gInView = es[0].isIntersecting; gSync(); }, {threshold:.5}).observe(hrail);
 
   /* ---------- Render (language-dependent content) ---------- */
+  /* ---------- Scroll reveal ---------- */
+  const rvOn = document.documentElement.classList.contains('rv');
+  window.mgRevealReady = true;
+  const rvDone = new Set();
+  const rvKey = el => el.id || el.querySelector('[id]')?.id || '';
+  const rvShow = (el, d) => { el.style.setProperty('--d', d + 's'); el.classList.add('shown'); const k = rvKey(el); if (k) rvDone.add(k); };
+  const rvObs = rvOn ? new IntersectionObserver(es => {
+    const hits = es.filter(e => e.isIntersecting || e.boundingClientRect.bottom < 0)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+    let i = 0;
+    for (const e of hits) {
+      rvObs.unobserve(e.target);
+      /* Blocks already passed (page reloaded mid-scroll) appear at once; the rest cascade 90 ms apart */
+      rvShow(e.target, e.isIntersecting ? Math.min(i++, 4) * 0.09 : 0);
+    }
+  }, {rootMargin:'0px 0px -8% 0px'}) : null;
+  function revealScan(){
+    if (!rvOn) return;
+    document.querySelectorAll('.reveal:not(.shown)').forEach(el => {
+      const k = rvKey(el);
+      if (k && rvDone.has(k)) { el.style.transition = 'none'; el.classList.add('shown'); requestAnimationFrame(() => el.style.transition = ''); }
+      else rvObs.observe(el);
+    });
+  }
+
   function render(){
     const t = T[lang];
     const L = LANGS.find(l => l.code === lang);
@@ -1024,6 +1081,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     gKey = '';
     gSync();
     bgSync();
+    revealScan();
   }
 
   /* ---------- Language menu ---------- */
@@ -1225,7 +1283,17 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
   function bgSync(){
     bgBtn.innerHTML = bgOn ? ICON_PAUSE_SM : ICON_PLAY_SM;
     bgBtn.setAttribute('aria-label', bgOn ? T[lang]['bg.pause'] : T[lang]['bg.play']);
+    toTop.setAttribute('aria-label', T[lang].top); toTop.title = T[lang].top;
   }
+  /* ---------- Back to top ---------- */
+  const toTopSync = () => toTop.classList.toggle('show', scrollY > innerHeight * 1.2);
+  addEventListener('scroll', toTopSync, {passive:true});
+  toTop.addEventListener('click', () => {
+    scrollTo({top:0, behavior: reduce.matches ? 'auto' : 'smooth'});
+    /* Keep keyboard users at the top too: focus the first link of the nav without jumping */
+    document.querySelector('.nav a')?.focus({preventScroll:true});
+  });
+  toTopSync();
   bgBtn.addEventListener('click', () => { bgOn = !bgOn; store.set('mg-bg', bgOn ? 'on' : 'off'); bgSync(); gSync(); updateTiles(); kick(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); gSync(); updateTiles(); });
   /* While paused the sky stays still but keeps following the scroll position */
@@ -1241,6 +1309,99 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
 
   render();
   build(); lw = W; lh = H; kick();
+
+  /* ---------- Cursor spotlight ---------- */
+  {
+    const spot = document.getElementById('spot');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    let tx = 0, ty = 0, sx = 0, sy = 0, sRaf = 0, shown = false;
+    const allowed = () => fine.matches && !reduce.matches;
+    const R = 320;
+    const place = () => {
+      spot.style.transform = `translate3d(${sx}px,${sy}px,0)`;
+      /* Light the edges of cards near the cursor; cards further away keep their last (unlit) position */
+      for (const c of document.querySelectorAll('.tile,.benefit,.hcard')) {
+        const r = c.getBoundingClientRect();
+        if (sx < r.left - R || sx > r.right + R || sy < r.top - R || sy > r.bottom + R) { if (c.style.getPropertyValue('--mx')) { c.style.removeProperty('--mx'); c.style.removeProperty('--my'); } continue; }
+        c.style.setProperty('--mx', (sx - r.left) + 'px'); c.style.setProperty('--my', (sy - r.top) + 'px');
+      }
+    };
+    /* Tilt: the card under the cursor leans toward it (a few degrees, eased), and settles back on leave.
+       Tiles and benefit cards use transform (the scroll reveal moves them with translate, so they don't clash);
+       gallery cards use the separate rotate property because their slide effect owns transform. */
+    const TILT = '.tile,.benefit,.hcard';
+    const tilts = new Map();
+    let hov = null;
+    const applyTilt = (c, x, y) => {
+      if (c.classList.contains('hcard')) {
+        const a = Math.hypot(x, y);
+        c.style.rotate = a < 0.01 ? '' : `${x / a} ${y / a} 0 ${a}deg`;
+      } else {
+        c.style.transform = (x || y) ? `perspective(1100px) rotateX(${x}deg) rotateY(${y}deg)` : '';
+      }
+    };
+    const tiltStep = () => {
+      let busy = false;
+      if (hov && !tilts.has(hov)) tilts.set(hov, {x:0, y:0});
+      for (const [c, t] of tilts) {
+        let gx = 0, gy = 0;
+        if (c === hov) {
+          const r = c.getBoundingClientRect();
+          const max = Math.min(5, 2200 / r.width);
+          const nx = Math.max(-1, Math.min(1, (sx - r.left) / r.width * 2 - 1));
+          const ny = Math.max(-1, Math.min(1, (sy - r.top) / r.height * 2 - 1));
+          gx = -ny * max; gy = nx * max;
+        }
+        t.x += (gx - t.x) * 0.14; t.y += (gy - t.y) * 0.14;
+        if (c !== hov && Math.abs(t.x) < 0.02 && Math.abs(t.y) < 0.02) { applyTilt(c, 0, 0); tilts.delete(c); continue; }
+        applyTilt(c, +t.x.toFixed(3), +t.y.toFixed(3));
+        if (Math.abs(gx - t.x) > 0.02 || Math.abs(gy - t.y) > 0.02) busy = true;
+      }
+      return busy;
+    };
+    /* Magnetic buttons: a .btn within ~36px of the cursor drifts toward it (30% of the offset, at most 10px × 7px, eased) and
+       springs back when the cursor leaves. Uses the translate property: transform stays free for :active. */
+    const mags = new Map();
+    const magStep = () => {
+      let busy = false;
+      for (const b of document.querySelectorAll('.btn')) {
+        const m = mags.get(b) || {x:0, y:0};
+        const r = b.getBoundingClientRect();
+        const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
+        const dx = tx - cx, dy = ty - cy;
+        const near = shown && Math.abs(dx) < r.width / 2 + 36 && Math.abs(dy) < r.height / 2 + 36;
+        const clamp = (v, k) => Math.max(-k, Math.min(k, v));
+        const gx = near ? clamp(dx * 0.3, 10) : 0, gy = near ? clamp(dy * 0.3, 7) : 0;
+        if (!near && !mags.has(b)) continue;
+        m.x += (gx - m.x) * 0.2; m.y += (gy - m.y) * 0.2;
+        if (!near && Math.abs(m.x) < 0.05 && Math.abs(m.y) < 0.05) { b.style.translate = ''; mags.delete(b); continue; }
+        mags.set(b, m);
+        b.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
+        if (Math.abs(gx - m.x) > 0.05 || Math.abs(gy - m.y) > 0.05) busy = true;
+      }
+      return busy;
+    };
+    const step = () => {
+      sx += (tx - sx) * 0.18; sy += (ty - sy) * 0.18;
+      place();
+      const busy = tiltStep() | magStep();
+      sRaf = (busy || Math.abs(tx - sx) > 0.3 || Math.abs(ty - sy) > 0.3) ? requestAnimationFrame(step) : 0;
+    };
+    const kickSpot = () => { if (!sRaf) sRaf = requestAnimationFrame(step); };
+    const hide = () => { shown = false; hov = null; kickSpot(); spot.classList.remove('on'); document.body.classList.remove('spot-on'); };
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !allowed()) { if (shown) hide(); return; }
+      tx = e.clientX; ty = e.clientY;
+      hov = e.target.closest ? e.target.closest(TILT) : null;
+      if (!shown) { shown = true; sx = tx; sy = ty; place(); spot.classList.add('on'); document.body.classList.add('spot-on'); }
+      kickSpot();
+    }, {passive:true});
+    document.documentElement.addEventListener('pointerleave', hide);
+    addEventListener('blur', hide);
+    /* Cards move under a still cursor while scrolling (page or gallery rail) */
+    addEventListener('scroll', () => { if (shown) kickSpot(); }, {passive:true, capture:true});
+    reduce.addEventListener('change', () => { if (reduce.matches) hide(); });
+  }
 })();
 </script>
 </body>
