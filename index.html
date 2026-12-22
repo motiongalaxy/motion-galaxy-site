@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Motion Galaxy</title>
+<title>Motion Galaxy: templates for Final Cut Pro (titles, transitions, effects)</title>
+<link rel="canonical" href="https://motion-galaxy.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Motion Galaxy">
+<meta property="og:title" content="Motion Galaxy: templates for Final Cut Pro">
+<meta property="og:description" content="Customizable titles, transitions, backgrounds and effects for Final Cut Pro. Sold on FxFactory.">
+<meta property="og:url" content="https://motion-galaxy.com/">
+<meta property="og:image" content="https://motion-galaxy.com/img/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://motion-galaxy.com/#org","name":"Motion Galaxy","url":"https://motion-galaxy.com/","logo":"https://motion-galaxy.com/img/apple-touch-icon.png","email":"motiongalaxy.templates@gmail.com","sameAs":["https://www.youtube.com/@motion-galaxy"]},{"@type":"WebSite","@id":"https://motion-galaxy.com/#site","url":"https://motion-galaxy.com/","name":"Motion Galaxy","publisher":{"@id":"https://motion-galaxy.com/#org"},"inLanguage":"en"},{"@type":"ItemList","name":"Motion Galaxy template packs for Final Cut Pro","itemListElement":[{"@type":"ListItem","position":1,"url":"https://motion-galaxy.com/soccer-tools/","name":"Soccer Tools"},{"@type":"ListItem","position":2,"url":"https://motion-galaxy.com/wedding-tools/","name":"Wedding Tools"},{"@type":"ListItem","position":3,"url":"https://motion-galaxy.com/whiteboard-universe/","name":"Whiteboard Universe"},{"@type":"ListItem","position":4,"url":"https://motion-galaxy.com/essential-callouts/","name":"Essential Callouts"},{"@type":"ListItem","position":5,"url":"https://motion-galaxy.com/universal-titles/","name":"Universal Titles"},{"@type":"ListItem","position":6,"url":"https://motion-galaxy.com/galactic-backdrops/","name":"Galactic Backdrops"},{"@type":"ListItem","position":7,"url":"https://motion-galaxy.com/colorful-transitions/","name":"Colorful Transitions"},{"@type":"ListItem","position":8,"url":"https://motion-galaxy.com/cosmo-slice/","name":"Cosmo Slice"}]}]}</script>
 <link rel="icon" href="img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
@@ -586,7 +597,16 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
           <p data-i18n="products.sub">Every pack has a demo video and is sold on FxFactory.</p>
         </div>
       </div>
-      <div class="grid" id="product-grid"></div>
+      <div class="grid" id="product-grid">
+        <article class="tile feature"><h3 class="name" translate="no"><a href="/soccer-tools/">Soccer Tools</a></h3><p class="headline">Championship energy.</p><p class="desc">Lower thirds, cards, scoreboards, a match timer and game info for soccer and other sports videos.</p><p><a href="https://fxfactory.com/info/soccertools/">Buy on FxFactory</a></p></article>
+        <article class="tile"><h3 class="name" translate="no"><a href="/wedding-tools/">Wedding Tools</a></h3><p class="headline">For the day that matters most.</p><p class="desc">Custom slides, effects, titles and invitations for wedding videos.</p><p><a href="https://fxfactory.com/info/weddingtools/">Buy on FxFactory</a></p></article>
+        <article class="tile"><h3 class="name" translate="no"><a href="/whiteboard-universe/">Whiteboard Universe</a></h3><p class="headline">Explain any idea by drawing it.</p><p class="desc">Backgrounds, hand animations, draw-on effects, post-it notes, shapes and animated text for whiteboard-style videos.</p><p><a href="https://fxfactory.com/info/whiteboarduniverse/">Buy on FxFactory</a></p></article>
+        <article class="tile feature"><h3 class="name" translate="no"><a href="/essential-callouts/">Essential Callouts</a></h3><p class="headline">Point to what matters.</p><p class="desc">Callouts with tracking that stay on the point of interest as it moves.</p><p><a href="https://fxfactory.com/info/essentialcallouts/">Buy on FxFactory</a></p></article>
+        <article class="tile"><h3 class="name" translate="no"><a href="/universal-titles/">Universal Titles</a></h3><p class="headline">100 animated titles, ready to use.</p><p class="desc">Organized into 10 style groups, all customizable.</p><p><a href="https://fxfactory.com/info/universaltitles/">Buy on FxFactory</a></p></article>
+        <article class="tile"><h3 class="name" translate="no"><a href="/galactic-backdrops/">Galactic Backdrops</a></h3><p class="headline">Take your edit to outer space.</p><p class="desc">Sci-fi themed titles, backgrounds and effects.</p><p><a href="https://fxfactory.com/info/galacticbackdrops/">Buy on FxFactory</a></p></article>
+        <article class="tile"><h3 class="name" translate="no"><a href="/colorful-transitions/">Colorful Transitions</a></h3><p class="headline">Cuts with personality.</p><p class="desc">Colorful, cheerful transitions for animated and kids’ videos.</p><p><a href="https://fxfactory.com/info/colorfultransitions/">Buy on FxFactory</a></p></article>
+        <article class="tile"><h3 class="name" translate="no"><a href="/cosmo-slice/">Cosmo Slice</a></h3><p class="headline">Many shots. One screen.</p><p class="desc">Slice and animate your clips into split screens and video walls, on standard, square and vertical timelines.</p><p><a href="https://fxfactory.com/info/cosmoslice/">Buy on FxFactory</a></p></article>
+      </div>
     </div>
   </section>
 
@@ -1056,7 +1076,7 @@ footer .wrap{padding-block:40px 32px;display:grid;gap:28px}
     document.getElementById('product-grid').innerHTML = PRODUCTS.map(p => {
       const c = copyOf(p);
       return `<article class="tile reveal${p.feature ? ' feature' : ''}" id="${p.id}">
-        <h3 class="name" translate="no">${esc(p.name)}</h3>
+        <h3 class="name" translate="no"><a href="/${p.id}/">${esc(p.name)}</a></h3>
         <p class="headline">${esc(c.h)}</p>
         <p class="desc">${esc(c.d)}</p>
         <div class="ctas">

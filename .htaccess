@@ -1,3 +1,8 @@
 # Keep project files out of the public website
 RedirectMatch 404 ^/(\.claude|\.git|docs)(/.*)?$
 RedirectMatch 404 ^/(CLAUDE|README)\.md$
+
+# One canonical address: https://motion-galaxy.com (no www). http -> https is already handled by the host.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://motion-galaxy.com%{REQUEST_URI} [L,R=301]
