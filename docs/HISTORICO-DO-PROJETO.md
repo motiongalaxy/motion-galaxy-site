@@ -125,3 +125,9 @@ Abra uma conversa no Claude Code (claude.ai/code) com o repositório `motiongala
 O Claude lê o `CLAUDE.md` e a skill deste repositório, altera o `index.html`, confere e envia para o GitHub. Com o Auto Deployment ativo, a Hostinger publica sozinha.
 
 Se o envio para o GitHub falhar, instale ou reconecte o Claude GitHub App em https://github.com/apps/claude/installations/select_target, liberando o repositório `motion-galaxy-site`.
+
+## 22/12/2026 — SEO (Search Console)
+- Adicionados: título/descrição da home, canonical (https://motion-galaxy.com, sem www; `.htaccess` redireciona www), Open Graph/Twitter, JSON-LD (Organization, WebSite, ItemList), `robots.txt`, `sitemap.xml`, lista estática de produtos dentro de `#product-grid` (fallback para buscadores; o JS substitui) e uma página por pack (`/<id>/`).
+- As páginas dos packs, `sitemap.xml`, `robots.txt` e a lista estática são GERADOS por `node docs/gen-seo.mjs` (lê PRODUCTS/PX do `index.html`; CSS das páginas em `docs/pack.css`). Ao mudar produtos ou textos, rodar o script de novo.
+- Imagens de compartilhamento: `img/og-<id>.jpg` e `img/og-home.jpg` (1200×630, recortadas dos pôsteres).
+- Pendente: URLs por idioma (/pt/, /es/...); hoje o idioma troca por JS na mesma URL. Textos das páginas de pack só usam fatos já presentes no site.
