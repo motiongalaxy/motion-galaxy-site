@@ -116,6 +116,31 @@ const urls = [SITE + '/', ...PRODUCTS.map(url)];
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
+
+// ---------- llms.txt (description of the site for AI assistants) ----------
+const llms = `# Motion Galaxy
+
+> Motion Galaxy makes customizable templates for Final Cut Pro: titles, transitions, backgrounds and effects. Each pack has a demo video and is sold on FxFactory, the plug-in store for Final Cut Pro, Motion and Premiere Pro. Creative director: Tiago Pacianotto. Contact: motiongalaxy.templates@gmail.com
+
+The site is available in English, Portuguese, Spanish, French, German, Italian and Japanese. Final Cut Pro and Motion are trademarks of Apple Inc.; Motion Galaxy is not endorsed by Apple.
+
+## Template packs
+
+${PRODUCTS.map(p => { const c = copy(p, 'en'); return `- [${p.name}](${url(p)}): ${c.h} ${c.d}`; }).join('\n')}
+
+## Where to buy and watch
+
+- [Motion Galaxy on FxFactory](https://fxfactory.com/search/?keywords=galaxy): all packs, purchase and install
+- [YouTube channel @motion-galaxy](https://www.youtube.com/@motion-galaxy): a demo video for every pack
+${PRODUCTS.map(p => `- [${p.name} on FxFactory](${fx(p)})`).join('\n')}
+
+## Optional
+
+- [Home page](${SITE}/): overview of all packs
+- [Sitemap](${SITE}/sitemap.xml)
+`;
+fs.writeFileSync('llms.txt', llms);
+
 // ---------- static product list in index.html (crawler fallback; replaced by JS) ----------
 const staticList = PRODUCTS.map(p => { const c = copy(p, 'en'); return `        <article class="tile${p.feature ? ' feature' : ''}"><h3 class="name" translate="no"><a href="/${p.id}/">${esc(p.name)}</a></h3><p class="headline">${esc(c.h)}</p><p class="desc">${esc(c.d)}</p><p><a href="${fx(p)}">Buy on FxFactory</a></p></article>`; }).join('\n');
 let out = html.replace(/(<div class="grid" id="product-grid">)[\s\S]*?(<\/div>\n    <\/div>\n  <\/section>\n\n  <section id="vantagens")/, `$1\n${staticList}\n      $2`);

@@ -1,0 +1,34 @@
+# Motion Galaxy
+
+> Motion Galaxy makes customizable templates for Final Cut Pro: titles, transitions, backgrounds and effects. Each pack has a demo video and is sold on FxFactory, the plug-in store for Final Cut Pro, Motion and Premiere Pro. Creative director: Tiago Pacianotto. Contact: motiongalaxy.templates@gmail.com
+
+The site is available in English, Portuguese, Spanish, French, German, Italian and Japanese. Final Cut Pro and Motion are trademarks of Apple Inc.; Motion Galaxy is not endorsed by Apple.
+
+## Template packs
+
+- [Soccer Tools](https://motion-galaxy.com/soccer-tools/): Championship energy. Lower thirds, cards, scoreboards, a match timer and game info for soccer and other sports videos.
+- [Wedding Tools](https://motion-galaxy.com/wedding-tools/): For the day that matters most. Custom slides, effects, titles and invitations for wedding videos.
+- [Whiteboard Universe](https://motion-galaxy.com/whiteboard-universe/): Explain any idea by drawing it. Backgrounds, hand animations, draw-on effects, post-it notes, shapes and animated text for whiteboard-style videos.
+- [Essential Callouts](https://motion-galaxy.com/essential-callouts/): Point to what matters. Callouts with tracking that stay on the point of interest as it moves.
+- [Universal Titles](https://motion-galaxy.com/universal-titles/): 100 animated titles, ready to use. Organized into 10 style groups, all customizable.
+- [Galactic Backdrops](https://motion-galaxy.com/galactic-backdrops/): Take your edit to outer space. Sci-fi themed titles, backgrounds and effects.
+- [Colorful Transitions](https://motion-galaxy.com/colorful-transitions/): Cuts with personality. Colorful, cheerful transitions for animated and kids’ videos.
+- [Cosmo Slice](https://motion-galaxy.com/cosmo-slice/): Many shots. One screen. Slice and animate your clips into split screens and video walls, on standard, square and vertical timelines.
+
+## Where to buy and watch
+
+- [Motion Galaxy on FxFactory](https://fxfactory.com/search/?keywords=galaxy): all packs, purchase and install
+- [YouTube channel @motion-galaxy](https://www.youtube.com/@motion-galaxy): a demo video for every pack
+- [Soccer Tools on FxFactory](https://fxfactory.com/info/soccertools/)
+- [Wedding Tools on FxFactory](https://fxfactory.com/info/weddingtools/)
+- [Whiteboard Universe on FxFactory](https://fxfactory.com/info/whiteboarduniverse/)
+- [Essential Callouts on FxFactory](https://fxfactory.com/info/essentialcallouts/)
+- [Universal Titles on FxFactory](https://fxfactory.com/info/universaltitles/)
+- [Galactic Backdrops on FxFactory](https://fxfactory.com/info/galacticbackdrops/)
+- [Colorful Transitions on FxFactory](https://fxfactory.com/info/colorfultransitions/)
+- [Cosmo Slice on FxFactory](https://fxfactory.com/info/cosmoslice/)
+
+## Optional
+
+- [Home page](https://motion-galaxy.com/): overview of all packs
+- [Sitemap](https://motion-galaxy.com/sitemap.xml)

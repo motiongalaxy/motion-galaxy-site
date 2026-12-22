@@ -130,4 +130,5 @@ Se o envio para o GitHub falhar, instale ou reconecte o Claude GitHub App em htt
 - Adicionados: título/descrição da home, canonical (https://motion-galaxy.com, sem www; `.htaccess` redireciona www), Open Graph/Twitter, JSON-LD (Organization, WebSite, ItemList), `robots.txt`, `sitemap.xml`, lista estática de produtos dentro de `#product-grid` (fallback para buscadores; o JS substitui) e uma página por pack (`/<id>/`).
 - As páginas dos packs, `sitemap.xml`, `robots.txt` e a lista estática são GERADOS por `node docs/gen-seo.mjs` (lê PRODUCTS/PX do `index.html`; CSS das páginas em `docs/pack.css`). Ao mudar produtos ou textos, rodar o script de novo.
 - Imagens de compartilhamento: `img/og-<id>.jpg` e `img/og-home.jpg` (1200×630, recortadas dos pôsteres).
+- `llms.txt` (descrição do site para IAs) também é gerado pelo script.
 - Pendente: URLs por idioma (/pt/, /es/...); hoje o idioma troca por JS na mesma URL. Textos das páginas de pack só usam fatos já presentes no site.
