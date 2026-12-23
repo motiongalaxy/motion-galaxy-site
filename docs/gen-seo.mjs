@@ -36,7 +36,7 @@ for (const p of PRODUCTS) {
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Product', '@id': url(p) + '#product', name: `${p.name} for Final Cut Pro`, description: `${c.h} ${c.d}`, image: `${SITE}/img/og-${p.id}.jpg`, url: url(p), brand: { '@type': 'Brand', name: 'Motion Galaxy' }, category: 'Final Cut Pro templates' },
+      { '@type': 'WebPage', '@id': url(p) + '#page', url: url(p), name: title, description: `${c.h} ${c.d}`, inLanguage: 'en', primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE}/img/og-${p.id}.jpg` }, isPartOf: { '@id': SITE + '/#site' }, about: { '@type': 'CreativeWork', name: `${p.name} for Final Cut Pro`, description: `${c.h} ${c.d}`, creator: { '@id': SITE + '/#org' } } },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Motion Galaxy', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: p.name, item: url(p) }] }
     ]
   };

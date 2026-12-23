@@ -131,4 +131,5 @@ Se o envio para o GitHub falhar, instale ou reconecte o Claude GitHub App em htt
 - As páginas dos packs, `sitemap.xml`, `robots.txt` e a lista estática são GERADOS por `node docs/gen-seo.mjs` (lê PRODUCTS/PX do `index.html`; CSS das páginas em `docs/pack.css`). Ao mudar produtos ou textos, rodar o script de novo.
 - Imagens de compartilhamento: `img/og-<id>.jpg` e `img/og-home.jpg` (1200×630, recortadas dos pôsteres).
 - `llms.txt` (descrição do site para IAs) também é gerado pelo script.
+- JSON-LD das páginas de pack usa WebPage, não Product: Product exige offers/review/aggregateRating no Search Console e não temos preço nem avaliação para informar.
 - Pendente: URLs por idioma (/pt/, /es/...); hoje o idioma troca por JS na mesma URL. Textos das páginas de pack só usam fatos já presentes no site.
